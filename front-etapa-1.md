@@ -85,12 +85,26 @@ Use o executor de testes que o CLI configurar por padrão.
 
 ## Critérios de aceite
 
-- [ ] `make up` sobe MySQL, back e front; a aplicação abre em `http://localhost:8081`.
-- [ ] Recarregar a página em `/ingredientes` não dá 404.
-- [ ] Cadastrar, filtrar, editar e excluir ingredientes funciona pelo navegador, no container e no `ng serve`.
-- [ ] Um nome duplicado mostra a mensagem da API no campo nome.
-- [ ] Com o back parado, a tela mostra um erro compreensível, não fica em branco.
-- [ ] `ng test` e `ng build` passam sem erros nem avisos de lint.
+Conferidos em 29/11/2026, pelos testes e pelo navegador (Chrome sem interface, conduzido por script):
+
+- [x] `make up` sobe MySQL, back e front; a aplicação abre em `http://localhost:8081`.
+- [x] Recarregar a página em `/ingredientes` não dá 404.
+- [x] Cadastrar, filtrar, editar e excluir ingredientes funciona pelo navegador, no container e no `ng serve`.
+- [x] Um nome duplicado mostra a mensagem da API no campo nome.
+- [x] Com o back parado, a tela mostra "Serviço indisponível", com o botão de tentar de novo. Conferido no container.
+- [x] `ng test` (28 testes nesta etapa), `ng build` e `ng lint` passam sem erros nem avisos.
+
+## O que saiu diferente do planejado
+
+- **Angular 22.3, com TypeScript 6 e sem zone.js.** É o que o `@angular/cli@latest` gera hoje. O executor de testes padrão é o Vitest, com jsdom.
+- **`angular-eslint` foi adicionado.** O critério de aceite fala em avisos de lint, e o CLI não configura lint sozinho.
+- **Tema minimalista com cores primárias desaturadas**, pedido no início da etapa. As três cores ficam com as famílias de ação. Os tons neutros dos tipos de ingrediente foram proposta de quem implementou, para um cartão vermelho não ser lido como erro. Ver [projeto.md](projeto.md#4-stack).
+- **Ícones e fonte sem CDN.** Os ícones vêm do pacote `material-icons`, servido pela aplicação; o texto usa a fonte do sistema. A aplicação funciona sem acesso à internet.
+- **O Nginx resolve o endereço do back a cada requisição**, pelo DNS interno do Docker. Com `proxy_pass` fixo, o Nginx não sobe se o back não existe. Assim o front sobe de qualquer jeito e responde 502 enquanto o back está fora.
+- **502, 503 e 504 sem `ProblemDetail` também viram "serviço indisponível".** Com o back parado, quem responde é o proxy (Nginx ou `ng serve`), não a ausência de resposta prevista no documento.
+- **`make test-front` usa um container Node com o `node_modules` em volume próprio**, para não trocar os binários da máquina pelos de Linux.
+- **O serviço `front` espera o back saudável** (`condition: service_healthy`), como sugerido no fim da Etapa 3 do back.
+- **A lista é filtrada pela API**, com os parâmetros `nome` e `tipo`. O filtro por nome espera 300 ms de pausa na digitação.
 
 ## Fora desta etapa
 

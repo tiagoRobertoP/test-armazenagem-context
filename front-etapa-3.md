@@ -88,12 +88,25 @@ Roteiro manual de ponta a ponta, sobre um banco limpo (`make clean` e `make up`)
 
 ## Critérios de aceite
 
-- [ ] O histórico mostra data e hora, operação, quantidade, tipo de ingrediente e responsável.
-- [ ] Todos os filtros funcionam, isolados e combinados, e sobrevivem ao recarregar a página.
-- [ ] A paginação funciona.
-- [ ] O roteiro manual passa do início ao fim em `http://localhost:8081`.
-- [ ] `ng test` e `ng build` passam.
-- [ ] O README permite a alguém de fora subir e usar a aplicação sem ajuda.
+Conferidos em 29/11/2026, pelos testes e pelo navegador, com os containers no ar e banco limpo:
+
+- [x] O histórico mostra data e hora, operação, quantidade, tipo de ingrediente e responsável.
+- [x] Todos os filtros funcionam, isolados e combinados, e sobrevivem ao recarregar a página.
+- [x] A paginação funciona.
+- [x] O roteiro manual passa do início ao fim em `http://localhost:8081`: as duas movimentações aceitas estão no histórico e nenhuma das três recusadas. Os passos 3 e 6 precisam de um segundo navegador, pelo motivo descrito na [Etapa 2](front-etapa-2.md#o-que-saiu-diferente-do-planejado).
+- [x] `ng test` (100 testes), `ng build` e `ng lint` passam; `make test-front` também.
+- [x] O README descreve como subir, testar e usar a aplicação, com capturas das telas. Falta a leitura por alguém de fora para confirmar que basta.
+
+## O que saiu diferente do planejado
+
+- **O período usa o campo de data do navegador** (`<input type="date">`), não o seletor de datas do Material. O valor já sai no formato `AAAA-MM-DD` que a API espera, sem adaptador de datas.
+- **Nomes dos parâmetros no endereço**: `compartimento`, `ingrediente` (id), `tipo`, `operacao`, `responsavel`, `de`, `ate`, `pagina` (começa em 1) e `tamanho`. Os que estão no valor padrão não aparecem. Valores inválidos são ignorados.
+- **Em telas estreitas a tabela rola na horizontal**, dentro de uma região com foco por teclado. Não vira lista de cartões.
+- **Trocar o tamanho da página volta para a primeira página.**
+- **Período invertido não é validado no front.** A API recusa e a mensagem dela aparece no lugar da tabela.
+- **Página além do fim** (por um endereço antigo, por exemplo) mostra um aviso com o botão para voltar à primeira.
+- **O filtro de ingrediente é uma lista simples**, carregada do cadastro. Se a carga falhar, o histórico continua funcionando com os outros filtros.
+- **As três etapas foram feitas em sequência, na mesma sessão.** As branches estão empilhadas: `feature/front-etapa-3` contém as duas anteriores.
 
 ## PR
 

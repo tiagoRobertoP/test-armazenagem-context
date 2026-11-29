@@ -79,12 +79,24 @@ O botão de confirmar fica desabilitado enquanto a requisição está em andamen
 
 ## Critérios de aceite
 
-- [ ] O painel mostra os 5 compartimentos com ocupação e itens corretos.
-- [ ] É possível registrar entrada e saída, e o painel reflete a mudança sem recarregar a página.
-- [ ] Cada uma das quatro recusas de negócio da API aparece para o usuário com a mensagem recebida.
-- [ ] Um compartimento esvaziado hoje mostra a data em que aceita outro tipo.
-- [ ] Clique duplo em confirmar gera uma única movimentação.
-- [ ] `ng test` e `ng build` passam.
+Conferidos em 29/11/2026, pelos testes e pelo navegador, com os containers no ar:
+
+- [x] O painel mostra os 5 compartimentos com ocupação e itens corretos.
+- [x] É possível registrar entrada e saída, e o painel reflete a mudança sem recarregar a página.
+- [x] Cada uma das quatro recusas de negócio da API aparece para o usuário com a mensagem recebida.
+- [x] Um compartimento esvaziado hoje mostra a data em que aceita outro tipo.
+- [x] Clique duplo em confirmar gera uma única movimentação, conferido pelo total do histórico na API.
+- [x] `ng test` (73 testes até esta etapa), `ng build` e `ng lint` passam.
+
+## O que saiu diferente do planejado
+
+- **`TIPO_INCOMPATIVEL` e `TROCA_DE_TIPO_NO_MESMO_DIA` só chegam à API com o painel desatualizado.** Como o formulário de entrada lista só os ingredientes do tipo do compartimento, o usuário não consegue escolher um tipo errado. As duas recusas foram conferidas abrindo o formulário em um navegador e mudando o compartimento por fora antes de enviar.
+- **O botão Entrada continua habilitado em compartimento cheio.** O cartão avisa "Cheio", mas quem recusa é a API, como manda a seção 3.
+- **A capacidade por tipo (600, 500, 400) está repetida no front**, só para mostrar o espaço livre de um compartimento livre, cuja capacidade a API devolve nula. Não é usada para bloquear nada.
+- **Depois de uma recusa da API em um campo, é preciso alterar aquele campo para enviar de novo.** O erro fica no próprio controle do formulário e some quando o valor muda.
+- **A busca de ingrediente exige escolher um item da lista** e não diferencia maiúsculas nem acentos.
+- **Na saída, a lista vem do próprio compartimento**, sem consultar o cadastro de ingredientes.
+- **Fim de linha LF no repositório do front** (`.gitattributes`), porque o `Dockerfile` e o `nginx.conf` são lidos em containers Linux.
 
 ## Fora desta etapa
 

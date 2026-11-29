@@ -52,13 +52,16 @@ A branch `develop` existe nos quatro repositórios, local e no GitHub, criada a 
 | Banco | MySQL 8.4 | em container |
 | Migrações | Flyway | cria o esquema e os 5 compartimentos |
 | Testes do back | JUnit 5, Mockito, AssertJ | H2 em modo MySQL nos testes de integração |
-| Front | Angular 20 ou mais recente | ver nota abaixo |
-| UI | Angular Material | |
+| Front | Angular 22.3 | o `latest` em 29/11/2026; usa TypeScript 6 e roda sem zone.js; ver nota abaixo |
+| UI | Angular Material 22.3 | tema próprio, minimalista; ícones servidos pela aplicação (pacote `material-icons`), sem CDN |
+| Testes do front | Vitest 5 com jsdom | o executor padrão do CLI; lint com `angular-eslint` |
 | Servidor do front | Nginx em container | também faz proxy de `/api` para o back |
 | Infra local | GNU Make + Docker Compose | Docker 29, Make 3.81 |
 | Testes manuais da API | Postman | collection no repositório de infra |
 
-**Nota sobre o Angular.** O CLI global instalado é o 18.2.19, que não suporta o Node 24 da máquina. Crie o projeto com `npx @angular/cli@latest new`, sem usar o CLI global.
+**Nota sobre o Angular.** O CLI global instalado é o 18.2.19, que não suporta o Node 24 da máquina. O projeto foi criado com `npx @angular/cli@latest new` e traz o próprio CLI: use `npx ng` ou os scripts do `package.json`, nunca o CLI global. O npm não é afetado pelo problema de certificado descrito abaixo para o Maven.
+
+**Visual do front.** Tema minimalista: fundo neutro, superfícies planas com borda fina e três cores primárias desaturadas, uma por família de ação. Azul para criar, confirmar e entrada; amarelo para editar e avisos; vermelho para excluir, saída e erros. Os tipos de ingrediente não usam essas cores: são identificados por ícone, nome por extenso e um tom neutro (areia, ardósia, gelo). A paleta fica em `src/styles.scss` do front.
 
 **Nota sobre o Make.** A versão instalada é a 3.81 do GnuWin32, antiga e rodando no Windows com o `cmd.exe`. As receitas do Makefile devem conter apenas chamadas simples a `docker compose`, sem recursos de bash nem `.ONESHELL`, e os textos exibidos não levam acentos.
 
@@ -353,7 +356,7 @@ Alvos do Makefile:
 | `make clean` | Derruba tudo e apaga os volumes (dados do banco e cache do Maven) |
 | `make test-back` | Roda os testes do back em um container Maven, sem depender do JDK local |
 | `make test-api` | Roda a collection do Postman contra a API, com o Newman em container; exige banco limpo |
-| `make test-front` | Roda os testes do front (entra na Etapa 1 do front) |
+| `make test-front` | Roda os testes do front em um container Node, sem depender do Node local |
 
 O front acessa a API sempre por caminho relativo (`/api/v1`). No container, o Nginx encaminha `/api` para o serviço `back`; em desenvolvimento, o `ng serve` faz o mesmo com `proxy.conf.json`. Com isso não é preciso configurar CORS.
 
