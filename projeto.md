@@ -222,6 +222,24 @@ Corpo do `POST`:
 }
 ```
 
+A quantidade deve ser maior que zero, com até 7 dígitos inteiros e 3 casas decimais. O código do compartimento não diferencia maiúsculas.
+
+Resposta do `POST` (e, na Etapa 3, cada item do histórico). `tipoIngrediente` e `unidade` são os do momento da movimentação:
+
+```json
+{
+  "id": 1,
+  "dataHora": "2026-11-29T13:51:36.349780Z",
+  "tipoOperacao": "ENTRADA",
+  "quantidade": 250.500,
+  "unidade": "KG",
+  "tipoIngrediente": "SECO",
+  "responsavel": "Maria Silva",
+  "compartimento": "C1",
+  "ingrediente": { "id": 1, "nome": "Farinha de trigo" }
+}
+```
+
 Filtros do `GET`, todos opcionais: `compartimento`, `ingredienteId`, `tipoIngrediente`, `tipoOperacao`, `responsavel`, `de`, `ate` (datas `AAAA-MM-DD`), além de `page`, `size` e `sort`. A ordenação padrão é da mais recente para a mais antiga.
 
 ### Erros

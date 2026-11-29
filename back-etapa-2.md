@@ -58,6 +58,7 @@ Todos retornam 400, com `codigo` e uma mensagem que diz o que aconteceu e os nú
 | `TROCA_DE_TIPO_NO_MESMO_DIA` | O compartimento C1 armazenou ingredientes secos hoje e só pode receber outro tipo a partir de 30/11/2026. |
 | `CAPACIDADE_EXCEDIDA` | O compartimento C1 comporta 600 kg de ingredientes secos e tem 350 kg livres; a entrada de 400 kg não cabe. |
 | `ESTOQUE_INSUFICIENTE` | O compartimento C1 tem 100 kg de Farinha de trigo; não é possível retirar 150 kg. |
+| `ESTOQUE_INSUFICIENTE` (sem saldo algum) | O compartimento C1 não tem Açúcar em estoque; não é possível retirar 10 kg. |
 
 ### 5. Compartimentos com dados reais
 
@@ -104,11 +105,44 @@ Os testes unitários do `MovimentacaoService` são a principal evidência desta 
 
 ## Critérios de aceite
 
-- [ ] Entrada e saída válidas retornam 201 e aparecem em `GET /api/v1/compartimentos`.
-- [ ] Cada uma das quatro violações retorna 400 com o `codigo` e a mensagem correspondentes.
-- [ ] Depois de esvaziar um compartimento, uma entrada de outro tipo no mesmo dia é recusada.
-- [ ] Não há caminho no código que altere `estoque` fora do `MovimentacaoService`.
-- [ ] Todos os testes listados acima existem e passam com `mvn test`.
+Conferidos em 29/11/2026, pelos testes e por chamadas à API com os containers no ar (MySQL):
+
+- [x] Entrada e saída válidas retornam 201 e aparecem em `GET /api/v1/compartimentos`.
+- [x] Cada uma das quatro violações retorna 400 com o `codigo` e a mensagem correspondentes.
+- [x] Depois de esvaziar um compartimento, uma entrada de outro tipo no mesmo dia é recusada.
+- [x] Não há caminho no código que altere `estoque` fora do `MovimentacaoService`.
+- [x] Todos os testes listados acima existem e passam com `mvn test`: 116 testes no total.
+
+## Onde está cada regra e o teste que a cobre
+
+Os testes unitários ficam em `MovimentacaoServiceTest`, agrupados em `Entrada`, `Saida`, `Historico` e `ViradaDoDia`.
+
+| Regra | Código | Teste |
+|---|---|---|
+| Um tipo por compartimento | `MovimentacaoService.validarTipo` | `Entrada.deTipoDiferenteComOCompartimentoOcupadoRecusa` |
+| Capacidade por tipo (600, 500, 400) | `MovimentacaoService.validarCapacidade`, `TipoIngrediente` | `Entrada.aCapacidadeEADoTipoDoIngrediente`, `quePassaDaCapacidadePorUmGramaRecusa`, `queOcupaExatamenteACapacidadeAceita` |
+| A capacidade soma todos os ingredientes | `EstoqueRepository.somarQuantidadePorCompartimento` | `Entrada.aCapacidadeContaTodosOsIngredientesDoCompartimento` |
+| Outro tipo só no dia seguinte | `Compartimento.diaDaLiberacao` | `Entrada.deTipoDiferenteComOCompartimentoEsvaziadoHojeRecusa`, `...EsvaziadoOntemAceitaETrocaOTipo`, grupo `ViradaDoDia` |
+| Saída limitada ao saldo | `MovimentacaoService.darSaida` | `Saida.maiorQueOSaldoDoIngredienteRecusa`, `deIngredienteQueNaoEstaNoCompartimentoRecusa` |
+| Histórico com data e hora, operação, quantidade, tipo e responsável | `Movimentacao`, `MovimentacaoService.registrar` | `Historico.entradaAceitaGravaUmaMovimentacaoComTodosOsDados`, `saidaAceita...` |
+| Operação recusada não grava nada | exceção antes de qualquer gravação | verificação `nadaFoiGravado` em todos os testes de recusa |
+| Sem histórico, sem movimentação | `@Transactional` em `registrar` | `MovimentacaoIntegrationTest.seOHistoricoNaoPuderSerGravadoOEstoqueNaoMuda` |
+| Entradas simultâneas não passam da capacidade | `CompartimentoRepository.findByCodigoParaAtualizacao` | `MovimentacaoIntegrationTest.entradasSimultaneasNaoUltrapassamACapacidade` |
+
+## O que saiu diferente do planejado
+
+- **A regra do dia fica na entidade**, em `Compartimento.diaDaLiberacao`, usada tanto pela consulta dos compartimentos quanto pela validação da entrada. Não há segunda implementação.
+- **`RelogioDoArmazem`** junta o `Clock` com a zona do armazém. Os três serviços o usam; nenhum lê o relógio direto.
+- **A falha do histórico é provocada sem simulação.** O teste chama o serviço com um responsável de 150 caracteres, que a API rejeitaria mas a coluna não comporta: o banco recusa a gravação do histórico e a transação desfaz o saldo.
+- **Os testes de integração usam um relógio ajustável** (`RelogioAjustavel`), o que permitiu testar a virada do dia de ponta a ponta: esvazia, é recusado às 23:59, é aceito às 00:01.
+- **Teste de concorrência a mais**: 10 entradas simultâneas de 100 kg em um compartimento de 600 kg resultam em 6 aceitas e 4 recusadas. Conferido também no MySQL com requisições paralelas.
+- **`ESTOQUE_INSUFICIENTE` tem duas mensagens**, uma para saldo menor que o pedido e outra para ingrediente sem saldo no compartimento.
+
+## Para a Etapa 3
+
+- `MovimentacaoResponse` já tem o formato do item do histórico; a consulta só precisa da paginação e dos filtros.
+- Os logs de movimentação aceita e recusada ficaram para a Etapa 3, como planejado.
+- O aviso do Mockito sobre "self-attaching" aparece nos testes. Não afeta o Java 21; a correção é configurar o agente no `maven-surefire-plugin`.
 
 ## Fora desta etapa
 
