@@ -79,12 +79,31 @@ O cenário "outro tipo no dia seguinte" não é reproduzível pelo Postman, porq
 
 ## Critérios de aceite
 
-- [ ] O histórico mostra data e hora, operação, quantidade, tipo de ingrediente e responsável de cada movimentação.
-- [ ] Filtros e paginação funcionam isolados e combinados.
-- [ ] O Swagger UI abre e descreve todos os endpoints.
-- [ ] A collection roda de ponta a ponta sobre um banco limpo.
-- [ ] `mvn verify` passa e a cobertura do pacote `service` é de pelo menos 80%.
-- [ ] O README permite a alguém de fora subir e testar o projeto sem ajuda.
+Conferidos em 29/11/2026, pelos testes e com os containers no ar (MySQL):
+
+- [x] O histórico mostra data e hora, operação, quantidade, tipo de ingrediente e responsável de cada movimentação.
+- [x] Filtros e paginação funcionam isolados e combinados.
+- [x] O Swagger UI abre e descreve todos os endpoints.
+- [x] A collection roda de ponta a ponta sobre um banco limpo: 33 requisições, 33 verificações, nenhuma falha.
+- [x] `mvn verify` passa, com 168 testes, e a cobertura do pacote `service` é de 100% das linhas.
+- [x] O README descreve como subir, testar e usar a API. Falta a leitura por alguém de fora para confirmar que basta.
+
+## O que saiu diferente do planejado
+
+- **springdoc 3.2.1.** É a linha 3.x que acompanha o Spring Boot 4. Um teste de integração consulta `/v3/api-docs` e falha se uma atualização futura quebrar a compatibilidade.
+- **Os filtros são testados contra o banco, não no teste unitário.** Com repositório simulado não dá para conferir o efeito de um filtro. `HistoricoServiceTest` cobre paginação, ordenação e validação; `HistoricoIntegrationTest` cobre cada filtro isolado e combinado.
+- **`sort` aceita só três campos**: `dataHora`, `quantidade` e `responsavel`. Qualquer outro retorna 400, em vez de expor nomes internos ou falhar com 500.
+- **`size` acima de 100 é reduzido a 100**, sem erro. A resposta informa o tamanho usado.
+- **`make test-api`** roda a collection com o Newman em container. Não estava previsto e dispensa instalar o Postman para conferir a API.
+- **`make up` espera a API ficar pronta**, usando o healthcheck novo do back.
+- **O aviso de "self-attaching" do Mockito foi resolvido**, carregando o Mockito como agente no `maven-surefire-plugin`.
+- **O log de recusa fica no tratador de erros**, que é por onde todas passam. "Não encontrado" sai em nível de depuração, não de aviso.
+
+## Para o front
+
+- O contrato completo está em [projeto.md](projeto.md#7-contrato-da-api). O Swagger UI em `http://localhost:8080/swagger-ui.html` permite experimentar cada endpoint.
+- O serviço `front` no Compose pode depender do `back` com `condition: service_healthy`.
+- Para ter dados de exemplo ao desenvolver as telas: `make clean`, `make up` e `make test-api` deixam 3 ingredientes e 5 movimentações no banco.
 
 ## PR
 

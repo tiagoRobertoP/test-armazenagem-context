@@ -240,7 +240,41 @@ Resposta do `POST` (e, na Etapa 3, cada item do histórico). `tipoIngrediente` e
 }
 ```
 
-Filtros do `GET`, todos opcionais: `compartimento`, `ingredienteId`, `tipoIngrediente`, `tipoOperacao`, `responsavel`, `de`, `ate` (datas `AAAA-MM-DD`), além de `page`, `size` e `sort`. A ordenação padrão é da mais recente para a mais antiga.
+Parâmetros do `GET`, todos opcionais e combináveis:
+
+| Parâmetro | Efeito |
+|---|---|
+| `compartimento` | código, de C1 a C5; não diferencia maiúsculas |
+| `ingredienteId` | id do ingrediente |
+| `tipoIngrediente` | `SECO`, `LIQUIDO` ou `REFRIGERADO`, como era no momento da movimentação |
+| `tipoOperacao` | `ENTRADA` ou `SAIDA` |
+| `responsavel` | trecho do nome, sem diferenciar maiúsculas |
+| `de`, `ate` | dias no formato `AAAA-MM-DD`, inclusive, contados no horário de São Paulo |
+| `page` | número da página, começando em 0; padrão 0 |
+| `size` | itens por página; padrão 20; acima de 100 é reduzido a 100 |
+| `sort` | `campo,direcao`, com campo `dataHora`, `quantidade` ou `responsavel` e direção `asc` ou `desc`; o padrão é `dataHora,desc` |
+
+Um filtro por compartimento ou ingrediente que não existe devolve uma página vazia, não 404. `de` posterior a `ate`, `page` negativa, `size` menor que 1 e `sort` desconhecido retornam 400 (`DADOS_INVALIDOS`).
+
+Resposta do `GET`. Cada item de `conteudo` tem o mesmo formato da resposta do `POST`:
+
+```json
+{
+  "conteudo": [ { "id": 3, "dataHora": "2026-11-29T14:14:11.746Z", "tipoOperacao": "SAIDA", "...": "..." } ],
+  "pagina": 0,
+  "tamanho": 20,
+  "totalElementos": 3,
+  "totalPaginas": 1
+}
+```
+
+### Documentação e saúde
+
+| Caminho | O que é |
+|---|---|
+| `/swagger-ui.html` | documentação interativa (Swagger UI) |
+| `/v3/api-docs` | especificação OpenAPI em JSON |
+| `/actuator/health` | verificação de saúde, usada pelo healthcheck do Compose; é o único endpoint do Actuator exposto |
 
 ### Erros
 
@@ -310,7 +344,7 @@ Alvos do Makefile:
 | Alvo | O que faz |
 |---|---|
 | `make help` | Lista os alvos |
-| `make up` | Constrói e sobe tudo em segundo plano |
+| `make up` | Constrói, sobe tudo em segundo plano e espera os serviços ficarem prontos |
 | `make down` | Para e remove os containers |
 | `make build` | Reconstrói as imagens |
 | `make logs` | Acompanha os logs |
@@ -318,7 +352,8 @@ Alvos do Makefile:
 | `make db` | Sobe apenas o MySQL, para rodar back e front fora do Docker |
 | `make clean` | Derruba tudo e apaga os volumes (dados do banco e cache do Maven) |
 | `make test-back` | Roda os testes do back em um container Maven, sem depender do JDK local |
-| `make test-front` | Roda os testes do front |
+| `make test-api` | Roda a collection do Postman contra a API, com o Newman em container; exige banco limpo |
+| `make test-front` | Roda os testes do front (entra na Etapa 1 do front) |
 
 O front acessa a API sempre por caminho relativo (`/api/v1`). No container, o Nginx encaminha `/api` para o serviço `back`; em desenvolvimento, o `ng serve` faz o mesmo com `proxy.conf.json`. Com isso não é preciso configurar CORS.
 
