@@ -47,7 +47,7 @@ A branch `develop` existe nos quatro repositórios, local e no GitHub, criada a 
 | Camada | Escolha | Observação |
 |---|---|---|
 | Linguagem do back | Java 21 | já instalado (21.0.10) |
-| Framework | Spring Boot | última versão estável do Spring Initializr no início da Etapa 1; fixar no `pom.xml` |
+| Framework | Spring Boot 4.2.0 | versão indicada pelo Spring Initializr em 29/11/2026; usa Jackson 3 e Hibernate 7 |
 | Build | Maven 3.9 | com Maven Wrapper no repositório |
 | Banco | MySQL 8.4 | em container |
 | Migrações | Flyway | cria o esquema e os 5 compartimentos |
@@ -60,7 +60,15 @@ A branch `develop` existe nos quatro repositórios, local e no GitHub, criada a 
 
 **Nota sobre o Angular.** O CLI global instalado é o 18.2.19, que não suporta o Node 24 da máquina. Crie o projeto com `npx @angular/cli@latest new`, sem usar o CLI global.
 
-**Nota sobre o Make.** A versão instalada é a 3.81 do GnuWin32, antiga e rodando no Windows. As receitas do Makefile devem conter apenas chamadas simples a `docker compose`, sem recursos de bash nem `.ONESHELL`.
+**Nota sobre o Make.** A versão instalada é a 3.81 do GnuWin32, antiga e rodando no Windows com o `cmd.exe`. As receitas do Makefile devem conter apenas chamadas simples a `docker compose`, sem recursos de bash nem `.ONESHELL`, e os textos exibidos não levam acentos.
+
+**Nota sobre o Maven nesta máquina.** O Norton inspeciona as conexões HTTPS e o Java não confia no certificado que ele apresenta, então o Maven falha ao baixar dependências (`PKIX path building failed`). A solução é fazer o Maven usar os certificados do Windows:
+
+```
+set MAVEN_OPTS=-Djavax.net.ssl.trustStoreType=Windows-ROOT -Djavax.net.ssl.trustStore=NUL
+```
+
+Os builds dentro do Docker não são afetados.
 
 ## 5. Regras de negócio
 
@@ -93,6 +101,7 @@ O enunciado deixa algumas decisões implícitas. Estas são as adotadas; se algu
 - **Saída sem saldo suficiente do ingrediente naquele compartimento também retorna 400.**
 - **O histórico é imutável.** Não há edição nem exclusão de movimentações.
 - **A quantidade é decimal, maior que zero, com até 3 casas.** A unidade vem do tipo do ingrediente.
+- **O nome do ingrediente é único sem diferenciar maiúsculas nem acentos.** "Açúcar", "AÇÚCAR" e "acucar" são o mesmo nome. A parte dos acentos vem da colação padrão do MySQL (`utf8mb4_0900_ai_ci`).
 
 ### 5.3 Validação de uma entrada
 
@@ -150,6 +159,19 @@ Base: `/api/v1`. Corpo em JSON. Enums sem acento (`SAIDA`, `LIQUIDO`).
 | `PUT` | `/ingredientes/{id}` | Altera. O tipo só muda se o ingrediente não tiver movimentações | 200 |
 | `DELETE` | `/ingredientes/{id}` | Exclui. Só se não tiver movimentações | 204 |
 
+Exemplo de ingrediente. `unidade` é derivada do tipo; as datas vêm em UTC:
+
+```json
+{
+  "id": 1,
+  "nome": "Farinha de trigo",
+  "tipo": "SECO",
+  "unidade": "KG",
+  "criadoEm": "2026-11-29T13:29:07.132476Z",
+  "atualizadoEm": "2026-11-29T13:29:07.132476Z"
+}
+```
+
 ### Compartimentos
 
 | Método | Caminho | Descrição | Sucesso |
@@ -175,7 +197,11 @@ Exemplo de compartimento:
 }
 ```
 
-Em um compartimento nunca usado, `tipoAtual`, `unidade`, `capacidadeMaxima` e `quantidadeDisponivel` vêm nulos. `trocaDeTipoLiberadaEm` traz a data a partir da qual um compartimento vazio aceita outro tipo.
+Um compartimento está **livre** quando nunca foi usado ou quando está vazio e a última movimentação foi em um dia anterior. Nesse caso `tipoAtual`, `unidade`, `capacidadeMaxima` e `quantidadeDisponivel` vêm nulos, porque a capacidade só é conhecida quando há um tipo.
+
+Um compartimento esvaziado hoje não está livre: continua com `tipoAtual` preenchido, e `trocaDeTipoLiberadaEm` traz o dia a partir do qual ele aceita outro tipo.
+
+O código na URL não diferencia maiúsculas: `/compartimentos/c1` funciona.
 
 ### Movimentações
 
@@ -223,6 +249,18 @@ Formato `ProblemDetail` do Spring (RFC 9457), com um campo extra `codigo` para o
 | Ingrediente ou compartimento inexistente | 404 | `NAO_ENCONTRADO` |
 | Nome de ingrediente já cadastrado | 409 | `INGREDIENTE_DUPLICADO` |
 | Alterar tipo ou excluir ingrediente com movimentações | 409 | `INGREDIENTE_EM_USO` |
+| Caminho que não é um endpoint | 404 | `NAO_ENCONTRADO` |
+| Outro erro de protocolo (método não permitido, tipo de mídia) | 405, 415 etc. | `REQUISICAO_INVALIDA` |
+| Falha inesperada no servidor | 500 | `ERRO_INTERNO` (mensagem genérica; o detalhe fica no log) |
+
+Em `DADOS_INVALIDOS` por validação de campos, a resposta traz também a lista `campos`:
+
+```json
+"campos": [
+  { "campo": "nome", "mensagem": "O nome é obrigatório." },
+  { "campo": "tipo", "mensagem": "O tipo é obrigatório." }
+]
+```
 
 ## 8. Infra local
 
@@ -247,7 +285,7 @@ O Compose constrói as imagens a partir das pastas vizinhas (`../test-armazenage
 | `back` | build do repositório do back | 8080 |
 | `front` | build do repositório do front (Nginx) | 8081 |
 
-As portas e as credenciais do banco vêm do arquivo `.env`, copiado de `.env.example`. O `.env` não é versionado.
+As portas e as credenciais do banco têm valor padrão no Compose, então o projeto sobe sem configuração. Para mudá-las, copie `.env.example` para `.env`. O `.env` não é versionado.
 
 Alvos do Makefile:
 
@@ -260,8 +298,8 @@ Alvos do Makefile:
 | `make logs` | Acompanha os logs |
 | `make ps` | Mostra o estado dos serviços |
 | `make db` | Sobe apenas o MySQL, para rodar back e front fora do Docker |
-| `make clean` | Derruba tudo e apaga o volume do banco |
-| `make test-back` | Roda os testes do back |
+| `make clean` | Derruba tudo e apaga os volumes (dados do banco e cache do Maven) |
+| `make test-back` | Roda os testes do back em um container Maven, sem depender do JDK local |
 | `make test-front` | Roda os testes do front |
 
 O front acessa a API sempre por caminho relativo (`/api/v1`). No container, o Nginx encaminha `/api` para o serviço `back`; em desenvolvimento, o `ng serve` faz o mesmo com `proxy.conf.json`. Com isso não é preciso configurar CORS.

@@ -85,12 +85,29 @@ A resposta dos compartimentos já segue o formato final descrito em [projeto.md]
 
 ## Critérios de aceite
 
-- [ ] `make up` na pasta de infra sobe MySQL e back sem passos manuais além de copiar o `.env`.
-- [ ] `GET /api/v1/compartimentos` retorna C1 a C5, todos vazios.
-- [ ] O ciclo cadastrar, listar, alterar e excluir ingrediente funciona.
-- [ ] Nome duplicado retorna 409; campo inválido retorna 400 com a lista de campos; id inexistente retorna 404.
-- [ ] `mvn test` passa.
-- [ ] Derrubar e subir de novo com `make down` e `make up` mantém os dados; `make clean` apaga.
+Conferidos em 29/11/2026, com os containers no ar:
+
+- [x] `make up` na pasta de infra sobe MySQL e back sem passos manuais. O `.env` ficou opcional.
+- [x] `GET /api/v1/compartimentos` retorna C1 a C5, todos vazios.
+- [x] O ciclo cadastrar, listar, alterar e excluir ingrediente funciona.
+- [x] Nome duplicado retorna 409; campo inválido retorna 400 com a lista de campos; id inexistente retorna 404.
+- [x] `mvn test` passa: 56 testes.
+- [x] Derrubar e subir de novo com `make down` e `make up` mantém os dados; `make clean` apaga.
+
+## O que saiu diferente do planejado
+
+- **Spring Boot 4.2.0.** Os starters e os pacotes de teste mudaram em relação ao Boot 3: `spring-boot-starter-webmvc`, `spring-boot-starter-flyway`, e `@WebMvcTest` em `org.springframework.boot.webmvc.test.autoconfigure`. O JSON é do Jackson 3 (pacote `tools.jackson`).
+- **`make test-back` roda em container.** Usa a imagem do Maven com a pasta do back montada, então não depende do JDK nem do Maven da máquina.
+- **Compartimento vazio e já liberado aparece como livre**, sem tipo, mesmo que o banco ainda guarde o último tipo. Ver [projeto.md](projeto.md#compartimentos).
+- **Mais dois códigos de erro**: `REQUISICAO_INVALIDA` e `ERRO_INTERNO`, para os casos que não são de negócio.
+- **A resposta do ingrediente inclui `unidade`**, para o front não precisar derivá-la do tipo.
+- **Enums mapeados como `VARCHAR`** de forma explícita (`@JdbcTypeCode`), e `Instant` como `DATETIME` em UTC, para o mesmo esquema validar no MySQL e no H2.
+
+## Para a Etapa 2
+
+- `Movimentacao` ainda não tem construtor público nem `Compartimento` e `Estoque` têm métodos de alteração: entram com o serviço de movimentação.
+- `CodigoErro` recebe os quatro códigos das regras de armazenamento.
+- A regra do dia já está implementada para leitura em `CompartimentoService.diaDaLiberacao`. O serviço de movimentação deve usar o mesmo critério; vale extrair para um ponto único.
 
 ## Fora desta etapa
 
