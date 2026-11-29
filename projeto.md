@@ -28,6 +28,7 @@ Todos ficam em `E:\REPOS_ESTUDOS\armazenagem` e pertencem à conta `tiagoRoberto
 - Back e front são feitos em **3 etapas cada**. Cada etapa é uma branch própria e **uma PR para `develop`**, no repositório do back ou do front.
 - Nome das branches: `feature/back-etapa-1`, `feature/front-etapa-2` e assim por diante.
 - **`infra` e `context` não têm PR nem branch de etapa.** Tudo neles é commitado direto em `develop`.
+- **As três etapas do front foram para `develop` sem PR**, por decisão de 29/11/2026: um commit por etapa, enviados direto.
 - Uma PR só é aberta com os testes passando e os critérios de aceite da etapa atendidos.
 - O `gh` (GitHub CLI) não está instalado na máquina; as PRs são abertas pela interface web do GitHub.
 

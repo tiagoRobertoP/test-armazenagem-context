@@ -106,7 +106,7 @@ Conferidos em 29/11/2026, pelos testes e pelo navegador, com os containers no ar
 - **Período invertido não é validado no front.** A API recusa e a mensagem dela aparece no lugar da tabela.
 - **Página além do fim** (por um endereço antigo, por exemplo) mostra um aviso com o botão para voltar à primeira.
 - **O filtro de ingrediente é uma lista simples**, carregada do cadastro. Se a carga falhar, o histórico continua funcionando com os outros filtros.
-- **As três etapas foram feitas em sequência, na mesma sessão.** As branches estão empilhadas: `feature/front-etapa-3` contém as duas anteriores.
+- **As três etapas foram feitas em sequência, na mesma sessão, e enviadas direto para `develop`, sem PR.** Foi decisão de 29/11/2026. Em `develop` há um commit por etapa. As branches `feature/front-etapa-1`, `-2` e `-3` existem só na máquina local.
 
 ## PR
 
