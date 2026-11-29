@@ -25,9 +25,9 @@ Todos ficam em `E:\REPOS_ESTUDOS\armazenagem` e pertencem à conta `tiagoRoberto
 ## 3. Fluxo de trabalho
 
 - A branch de trabalho é **`develop`** em todos os repositórios.
-- Back e front são feitos em **3 etapas cada**. Cada etapa é uma branch própria e **uma PR para `develop`**.
-- Quando uma etapa altera também `infra` ou `context`, essas alterações vão em uma PR para `develop` no respectivo repositório, aberta junto com a PR da etapa.
-- Nome das branches: `feature/back-etapa-1`, `feature/front-etapa-2` e assim por diante. O mesmo nome é usado em `infra` quando a etapa mexe lá.
+- Back e front são feitos em **3 etapas cada**. Cada etapa é uma branch própria e **uma PR para `develop`**, no repositório do back ou do front.
+- Nome das branches: `feature/back-etapa-1`, `feature/front-etapa-2` e assim por diante.
+- **`infra` e `context` não têm PR nem branch de etapa.** Tudo neles é commitado direto em `develop`.
 - Uma PR só é aberta com os testes passando e os critérios de aceite da etapa atendidos.
 - O `gh` (GitHub CLI) não está instalado na máquina; as PRs são abertas pela interface web do GitHub.
 

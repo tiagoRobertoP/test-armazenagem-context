@@ -67,7 +67,7 @@ Ter a aplicação Angular estruturada, rodando em container Nginx junto com o ba
   - `location /api/` com `proxy_pass` para o serviço `back` na porta 8080.
 - `.dockerignore` excluindo `node_modules` e `dist`.
 
-### 6. Infra (PR no repositório `test-armazenagem-infra`)
+### 6. Infra (direto em `develop` no repositório `test-armazenagem-infra`)
 
 - Serviço `front` no `docker-compose.yml`, construído a partir de `../test-armazenagem-front`, dependente do `back`, publicado na porta 8081.
 - Variável da porta do front no `.env.example`.
@@ -99,6 +99,6 @@ Painel dos compartimentos, entrada e saída, histórico.
 ## PR
 
 - `test-armazenagem-front`: `feature/front-etapa-1` → `develop`
-- `test-armazenagem-infra`: `feature/front-etapa-1` → `develop`
+- `test-armazenagem-infra`: sem PR; as alterações vão direto em `develop`.
 
 Na descrição, inclua capturas da tela de ingredientes (lista, diálogo e erro) e o resultado dos testes.

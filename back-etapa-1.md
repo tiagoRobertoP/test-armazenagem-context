@@ -68,7 +68,7 @@ A resposta dos compartimentos já segue o formato final descrito em [projeto.md]
 - `Dockerfile` em dois estágios: build com Maven e JDK 21, execução com JRE 21.
 - A aplicação roda com usuário sem privilégios e expõe a porta 8080.
 
-### 6. Infra (PR no repositório `test-armazenagem-infra`)
+### 6. Infra (direto em `develop` no repositório `test-armazenagem-infra`)
 
 - `docker-compose.yml` com os serviços `mysql` e `back`. O `back` só inicia depois que o healthcheck do MySQL passa.
 - Volume nomeado para os dados do MySQL.
@@ -116,6 +116,6 @@ Entrada e saída de estoque, consulta de histórico, documentação OpenAPI e co
 ## PR
 
 - `test-armazenagem-back-java`: `feature/back-etapa-1` → `develop`
-- `test-armazenagem-infra`: `feature/back-etapa-1` → `develop`
+- `test-armazenagem-infra`: sem PR; as alterações vão direto em `develop`.
 
 Na descrição, inclua como testar (`make up` e duas ou três chamadas de exemplo) e o resultado de `mvn test`.

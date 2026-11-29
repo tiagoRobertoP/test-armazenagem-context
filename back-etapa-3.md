@@ -38,7 +38,7 @@ Implementação sugerida: `JpaSpecificationExecutor` com uma `Specification` por
 - Cada endpoint com resumo, exemplos de requisição e as respostas de erro possíveis.
 - Antes de adicionar, confirme que a versão do springdoc é compatível com a versão do Spring Boot fixada na Etapa 1.
 
-### 3. Collection do Postman (PR no repositório `test-armazenagem-infra`)
+### 3. Collection do Postman (direto em `develop` no repositório `test-armazenagem-infra`)
 
 Arquivos em `test-armazenagem-infra/postman/`:
 
@@ -89,6 +89,6 @@ O cenário "outro tipo no dia seguinte" não é reproduzível pelo Postman, porq
 ## PR
 
 - `test-armazenagem-back-java`: `feature/back-etapa-3` → `develop`
-- `test-armazenagem-infra`: `feature/back-etapa-3` → `develop`
+- `test-armazenagem-infra`: sem PR; as alterações vão direto em `develop`.
 
 Na descrição, inclua o percentual de cobertura e o resultado da execução da collection.
