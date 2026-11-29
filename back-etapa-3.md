@@ -50,7 +50,8 @@ Pastas da collection:
 1. **Ingredientes** — cadastrar, listar, detalhar, alterar, excluir.
 2. **Compartimentos** — listar e detalhar.
 3. **Movimentações** — entrada, saída e consulta do histórico com filtros.
-4. **Regras de negócio** — uma requisição para cada erro: tipo incompatível, capacidade excedida, estoque insuficiente, troca de tipo no mesmo dia, dados inválidos, não encontrado, ingrediente duplicado.
+4. **Regras de negócio** — uma requisição para cada erro: tipo incompatível, capacidade excedida nos três tipos, estoque insuficiente, troca de tipo no mesmo dia, dados inválidos, não encontrado, ingrediente duplicado.
+5. **Endpoints Esperados** — acrescentada depois da etapa. Reúne só o que o enunciado pede, uma requisição por item, citando o trecho atendido. É independente das outras pastas e pode ser repetida sobre um banco já usado.
 
 Cada requisição tem um teste que confere o status e, nos erros, o `codigo`. Os ids criados são guardados em variáveis da collection para que ela rode de ponta a ponta, na ordem, sobre um banco limpo (`make clean` e `make up`).
 
@@ -84,7 +85,7 @@ Conferidos em 29/11/2026, pelos testes e com os containers no ar (MySQL):
 - [x] O histórico mostra data e hora, operação, quantidade, tipo de ingrediente e responsável de cada movimentação.
 - [x] Filtros e paginação funcionam isolados e combinados.
 - [x] O Swagger UI abre e descreve todos os endpoints.
-- [x] A collection roda de ponta a ponta sobre um banco limpo: 33 requisições, 33 verificações, nenhuma falha.
+- [x] A collection roda de ponta a ponta sobre um banco limpo: 33 requisições, 33 verificações, nenhuma falha. Depois da etapa ela passou a ter 48 requisições, com a pasta 5 e três casos a mais; a execução completa continua sem falhas.
 - [x] `mvn verify` passa, com 168 testes, e a cobertura do pacote `service` é de 100% das linhas.
 - [x] O README descreve como subir, testar e usar a API. Falta a leitura por alguém de fora para confirmar que basta.
 
